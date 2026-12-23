@@ -24,6 +24,10 @@ body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.4 var(--font);-w
    bar over 10px tall sits at the top centre. It also remembers the last colour it saw there, so nothing else may ever
    cover the top 12px: the shade behind a sheet starts below it and fades in. Keep .topbar in the HTML, one colour. */
 body::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:-300px;bottom:0;background:radial-gradient(75% 170px at 100% 520px,rgba(255,200,160,.38),rgba(255,200,160,0)),linear-gradient(180deg,var(--top) 300px,#fbf6ee 740px)}
+/* Nothing is ever cut by a straight edge: once scrolled, content melts into the background under the top bar, the
+   Settings title, a sheet's title and a form's buttons. Each fade is the real background with a soft mask. */
+:root{--melt:linear-gradient(#000 calc(100% - 40px),rgba(0,0,0,.74) calc(100% - 28px),rgba(0,0,0,.3) calc(100% - 14px),transparent)}
+body::after{content:"";position:fixed;z-index:10;top:0;left:0;right:0;height:calc(68px + env(safe-area-inset-top));background:var(--wash);--m:linear-gradient(#000 calc(100% - 56px),rgba(0,0,0,.74) calc(100% - 39px),rgba(0,0,0,.3) calc(100% - 20px),transparent);-webkit-mask:var(--m);mask:var(--m);opacity:var(--sc,0);pointer-events:none}body.son::after{display:none}
 .topbar{position:fixed;z-index:30;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background-color:var(--top);pointer-events:none}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:none;background:none;padding:0;cursor:pointer}
@@ -120,7 +124,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 .spage{display:none}body.son .spage{display:block}body.son .app>:not(.spage){display:none!important}
 .spin{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .sph{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:calc(-16px - env(safe-area-inset-top)) -16px 0;padding:calc(16px + env(safe-area-inset-top)) 16px 12px}.sph h2{flex:1;font-size:24px;font-weight:600;letter-spacing:-.02em}
-.sph.stuck{background:var(--wash)}
+.sph::before{content:"";position:absolute;z-index:-1;inset:0 0 -32px;background:var(--wash);-webkit-mask:var(--melt);mask:var(--melt);opacity:var(--sc,0);pointer-events:none}
 .sg{font-size:13px;font-weight:500;color:var(--mute);margin:16px 4px 8px}.sg:first-child{margin-top:4px}
 .card.set{padding:8px 16px}
 .sfoot{text-align:center;margin-top:24px;font-size:13px;color:var(--mute);display:grid;justify-items:center;gap:4px}.reset{min-height:40px;padding:0 12px;color:var(--mute);font-size:13px}
@@ -131,9 +135,10 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 .open #dim,.fopen #fdim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}.open #sheet,.fopen #form{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
 #fdim{z-index:22}#form{z-index:23;display:flex;flex-direction:column;overflow:hidden;padding:0}
 .shd{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 4px 12px;z-index:3;flex:none}.shd b{font-size:20px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shd .shx{background:var(--soft2)}
+.shd::after{content:"";position:absolute;left:-16px;right:-16px;top:100%;height:24px;background:linear-gradient(var(--bg),rgba(251,246,238,0));opacity:0;transition:opacity .15s;pointer-events:none}.scd>.shd::after{opacity:1}
 #form .shd{padding:20px 20px 12px}
 #fmB{overflow:auto;flex:1;padding:4px 16px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:16px}#fmB>*{flex:none}#fmB .hint{margin:0 4px}
-#fmF{flex:none;display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg)}#fmF button{flex:1}#fmF .b1{flex:1.4}
+#fmF::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;background:linear-gradient(rgba(251,246,238,0),var(--bg));pointer-events:none}#fmF{flex:none;position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg)}#fmF button{flex:1}#fmF .b1{flex:1.4}
 .err{flex:0 0 100%;color:var(--red);font-size:13px;font-weight:500;padding:0 4px}.err:empty{display:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
 .fd label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin:0 4px 6px}
@@ -963,7 +968,9 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(SY.pending&&!isField
 
 let mainY=0;document.getElementById("gear").onclick=()=>{mainY=scrollY;document.body.classList.add("son");document.getElementById("spage").setAttribute("aria-hidden","false");scrollTo(0,0)};
 document.getElementById("spx").onclick=()=>{document.body.classList.remove("son");document.getElementById("spage").setAttribute("aria-hidden","true");requestAnimationFrame(()=>scrollTo(0,mainY))};
-addEventListener("scroll",()=>{const h=document.querySelector(".sph");if(h)h.classList.toggle("stuck",document.body.classList.contains("son")&&scrollY>8)},{passive:true});
+/* how far things are scrolled, for the soft fades at the top (see --melt) */
+addEventListener("scroll",()=>document.body.style.setProperty("--sc",Math.max(0,Math.min(1,scrollY/24)).toFixed(2)),{passive:true});
+[["sheet","sheet"],["fmB","form"]].forEach(([a,b])=>{const x=document.getElementById(a),y=document.getElementById(b);x.addEventListener("scroll",()=>y.classList.toggle("scd",x.scrollTop>4),{passive:true})});
 document.getElementById("verT").onclick=()=>{const g=DBG.classList.toggle("ghost");try{localStorage.setItem("fr-tapshow",g?"0":"1")}catch(_){}document.getElementById("verT").textContent=(g?"Show":"Hide")+" tap check"};
 if(!DBG.classList.contains("ghost"))document.getElementById("verT").textContent="Hide tap check";
 
