@@ -21,11 +21,10 @@ html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.4 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
 /* The wash stays put while the page scrolls, and is one flat colour where it meets the iPhone status bar.
    .topbar gives iOS that colour: iOS 26+ blurs the top of a Home Screen app unless a fixed, full-width, opaque
-   bar over 10px tall sits at the top centre. Keep it in the HTML, and keep other fixed things off the top centre. */
+   bar over 10px tall sits at the top centre. It also remembers the last colour it saw there, so nothing else may ever
+   cover the top 12px: the shade behind a sheet starts below it and fades in. Keep .topbar in the HTML, one colour. */
 body::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:-300px;bottom:0;background:radial-gradient(75% 170px at 100% 520px,rgba(255,200,160,.38),rgba(255,200,160,0)),linear-gradient(180deg,var(--top) 300px,#fbf6ee 740px)}
-.topbar{position:fixed;z-index:10;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background-color:var(--top);pointer-events:none;transition:background-color .22s}
-/* with a sheet up, the bar takes the dimmed colour, so the status bar dims with the page */
-body:has(.open) .topbar,body:has(.fopen) .topbar{z-index:24;background-color:#ae9978}body:has(.open.fopen) .topbar{background-color:#7c6b53}
+.topbar{position:fixed;z-index:30;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background-color:var(--top);pointer-events:none}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:none;background:none;padding:0;cursor:pointer}
 button,input,select,label,summary,[role=button]{touch-action:manipulation}
@@ -41,9 +40,8 @@ svg{width:20px;height:20px;flex:none}svg:not(#chart){pointer-events:none}
 /* page */
 .app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 72px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#whoW{display:flex;align-items:center;gap:8px;flex:1}
-#whoW::before{flex:none;content:"";width:36px;height:36px;border-radius:12px;background:url(fav.png) center/cover}
-.whoin{font-weight:600;border:none;background:none;border-radius:12px;padding:8px;width:100%;text-overflow:ellipsis}.whoin:focus{outline:none;background:#fff}
+.brand{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;font-weight:600;white-space:nowrap}
+.brand::before{flex:none;content:"";width:36px;height:36px;border-radius:12px;background:url(fav.png) center/cover}
 .tr{display:flex;align-items:center;gap:8px}
 .pill{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:999px;background:#ffffffc8;font-size:13px;font-weight:500;white-space:nowrap}.pill svg{width:16px;height:16px;color:var(--accent)}
 .gearb,.shx{width:40px;height:40px;border-radius:50%;background:#ffffffc8;color:var(--mute);display:grid;place-items:center;flex:none}
@@ -128,7 +126,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 .sfoot{text-align:center;margin-top:24px;font-size:13px;color:var(--mute);display:grid;justify-items:center;gap:4px}.reset{min-height:40px;padding:0 12px;color:var(--mute);font-size:13px}
 
 /* sheets and forms */
-.dim{position:fixed;inset:0;background:rgba(42,33,24,.38);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s;z-index:20}
+.dim{position:fixed;inset:12px 0 0;background:linear-gradient(rgba(42,33,24,0),rgba(42,33,24,.38) 72px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s;z-index:20}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s;z-index:21;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
 .open #dim,.fopen #fdim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}.open #sheet,.fopen #form{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
 #fdim{z-index:22}#form{z-index:23;display:flex;flex-direction:column;overflow:hidden;padding:0}
@@ -178,7 +176,7 @@ button:focus-visible,[role=button]:focus-visible,.sw:focus-visible,summary:focus
 <div class="lock" id="lock"></div>
 <div id="root">
 <div class="app">
-  <div class="top"><label id="whoW"><input id="who" class="whoin" type="text" aria-label="Family name" placeholder="Our family" autocomplete="off"></label><span class="tr"><button class="pill" id="today" type="button" aria-label="Change the start date"></button><button class="gearb" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+  <div class="top"><h1 class="brand">Pret Finance</h1><span class="tr"><button class="pill" id="today" type="button" aria-label="Change the start date"></button><button class="gearb" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <div class="hero" id="hero"><div class="l">Your money lasts</div><div class="big" id="hBig">–</div><div class="s" id="hSub"></div><button class="why" id="heroWhy" type="button">See why</button></div>
   <div class="kc" id="kc"></div><div id="kcAdj"></div>
   <section class="card" id="pots"></section>
@@ -505,7 +503,6 @@ function render(){save();update(true)}
 function update(now){
   try{dbg("redraw")}catch(_){}
   save();
-  if(document.activeElement!==$("who"))$("who").value=S.who;
   $("today").innerHTML=ico("cal")+(PRE?"Starts "+lbl(SI):"Started "+lbl(SI));
   RL=run();
   const out=RL.out,inf=!out;
@@ -944,8 +941,7 @@ document.addEventListener("keydown",e=>{const t=e.target;
   if(e.key==="Enter"&&isField(t)&&!t.closest("form")){e.preventDefault();t.blur();return}
   if(e.key==="Escape"){if(F)closeForm();else if(cur)closeSheet();else if(document.body.classList.contains("son"))$("spx").click()}});
 
-/* the few things that change straight away: the family name and the on/off switches in lists */
-document.addEventListener("input",e=>{const el=e.target;if(el.id==="who"){S.who=el.value;save()}});
+/* the few things that change straight away: the on/off switches in lists */
 document.addEventListener("change",e=>{const el=e.target,k=el.dataset.bind;if(k&&el.type==="checkbox"){set(k,el.checked);changed()}});
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(READY&&!isField(document.activeElement)&&!$("root").classList.contains("open")&&!F)update()},0)});
 document.addEventListener("focusin",e=>{const t=e.target;if(isField(t)&&t.tagName==="INPUT"&&t.inputMode)setTimeout(()=>{if(document.activeElement===t)t.select()},0)});
@@ -972,6 +968,12 @@ document.getElementById("verT").onclick=()=>{const g=DBG.classList.toggle("ghost
 if(!DBG.classList.contains("ghost"))document.getElementById("verT").textContent="Hide tap check";
 
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>
+/* a new version takes over by itself: looked for each time the app comes back to the front, and loaded once nothing is being edited */
+if("serviceWorker" in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let due=false;
+  const go=()=>{const c=document.getElementById("root").classList,a=document.activeElement;if(!due||c.contains("open")||c.contains("fopen")||document.body.classList.contains("son")||a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;due=false;location.reload()};
+  sw.addEventListener("controllerchange",()=>{if(had){due=true;setTimeout(go,800)}});setInterval(go,5000);
+  sw.register("sw.js",{updateViaCache:"none"}).then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
+</script>
 </body>
 </html>
