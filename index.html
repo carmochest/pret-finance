@@ -40,18 +40,18 @@ svg{width:20px;height:20px;flex:none}svg:not(#chart){pointer-events:none}
 /* page */
 .app{max-width:480px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 72px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;font-weight:600;white-space:nowrap}
-.brand::before{flex:none;content:"";width:36px;height:36px;border-radius:12px;background:url(fav.png) center/cover}
+.brand{flex:none;margin:0;width:40px;height:40px;border-radius:13px;background:url(fav.png) center/cover}
 .tr{display:flex;align-items:center;gap:8px}
 .pill{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:999px;background:#ffffffc8;font-size:13px;font-weight:500;white-space:nowrap}.pill svg{width:16px;height:16px;color:var(--accent)}
 .gearb,.shx{width:40px;height:40px;border-radius:50%;background:#ffffffc8;color:var(--mute);display:grid;place-items:center;flex:none}
-.hero{text-align:center;padding:36px 0 28px}
+.hero{text-align:center;padding:20px 0 20px}
 .hero .l,.hero .s{font-size:16px;color:var(--mute)}
 .hero .big{font-variant-numeric:proportional-nums;font-size:clamp(52px,16vw,68px);font-weight:500;letter-spacing:-.04em;line-height:1.1}.hero .big.good{color:var(--green)}
 .hero .why{margin-top:12px;height:36px;padding:0 16px;border-radius:999px;background:#ffffffc8;font-size:13px;font-weight:500;color:var(--accent)}
-.kc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.kcb{text-align:left;background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;transition:background .2s}
-.kcb span,.kcb small{font-size:13px;color:var(--mute)}.kcb b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kcb small{min-height:18px}
+.kc{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);gap:12px;margin-bottom:12px}
+.kcb{text-align:left;background:var(--card);border-radius:16px;padding:9px 14px;box-shadow:var(--sh);min-width:0;transition:background .2s}
+.kcb div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.kcb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcb span,.kcb small{font-size:13px;color:var(--mute)}.kcb b{flex:none;font-size:14px;font-weight:600;white-space:nowrap}.kcb small{display:block;min-height:18px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kcb.on{background:var(--accent-s)}
 #kcAdj .card{margin:0 0 12px}
 .foot{font-size:13px;color:var(--mute);line-height:1.5;margin:20px 8px 0;text-align:center}
@@ -176,7 +176,7 @@ button:focus-visible,[role=button]:focus-visible,.sw:focus-visible,summary:focus
 <div class="lock" id="lock"></div>
 <div id="root">
 <div class="app">
-  <div class="top"><h1 class="brand">Pret Finance</h1><span class="tr"><button class="pill" id="today" type="button" aria-label="Change the start date"></button><button class="gearb" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+  <div class="top"><h1 class="brand" role="img" aria-label="Pret Finance"></h1><span class="tr"><button class="pill" id="today" type="button" aria-label="Change the start date"></button><button class="gearb" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
   <div class="hero" id="hero"><div class="l">Your money lasts</div><div class="big" id="hBig">–</div><div class="s" id="hSub"></div><button class="why" id="heroWhy" type="button">See why</button></div>
   <div class="kc" id="kc"></div><div id="kcAdj"></div>
   <section class="card" id="pots"></section>
@@ -538,8 +538,8 @@ document.addEventListener("click",e=>{if(Date.now()-(window.__dragT||0)<300){e.s
 
 /* the two levers under the runway: main pot return and venture income, each opening in place */
 function renderKC(){const m=main(),vt=vTot(),vs=vStart();
-  const b=(k,t,v,id)=>`<button class="kcb ${S.kc===k?"on":""}" data-kc="${k}" type="button" aria-expanded="${S.kc===k}"><span>${t}</span><b>${v}</b><small id="${id}">${$(id)?$(id).textContent:""}</small></button>`;
-  $("kc").innerHTML=b("rets",`${m?esc(m.name):"Main pot"} return`,`${pct(m?+m.ret||0:0)} a year`,"hNy")+b("vent","Ventures income",`${B(vt)} a month`,"hNv");
+  const b=(k,t,v,id)=>`<button class="kcb ${S.kc===k?"on":""}" data-kc="${k}" type="button" aria-expanded="${S.kc===k}"><div><span>${t}</span><b>${v}</b></div><small id="${id}">${$(id)?$(id).textContent:""}</small></button>`;
+  $("kc").innerHTML=b("rets",`${m?esc(m.name):"Main pot"} return`,pct(m?+m.ret||0:0),"hNy")+b("vent","Ventures",`${B(vt)}/mo`,"hNv");
   $("kc").querySelectorAll("[data-kc]").forEach(b=>b.onclick=()=>{S.kc=S.kc===b.dataset.kc?null:b.dataset.kc;save();renderKC();renderLever();slow()})}
 function renderLever(){const box=$("kcAdj");if(busy(box))return;const k=S.kc,m=main();
   if(k==="vent"){box.innerHTML=ventCard();return}
