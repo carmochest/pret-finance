@@ -25,9 +25,9 @@ body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.4 var(--font);-w
    cover the top 12px: the shade behind a sheet starts below it and fades in. Keep .topbar in the HTML, one colour. */
 body::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:-300px;bottom:0;background:radial-gradient(75% 170px at 100% 520px,rgba(255,200,160,.38),rgba(255,200,160,0)),linear-gradient(180deg,var(--top) 300px,#fbf6ee 740px)}
 /* Nothing is ever cut by a straight edge: once scrolled, content melts into the background under the top bar, the
-   Settings title, a sheet's title and a form's buttons. Each fade is the real background with a soft mask. */
-:root{--melt:linear-gradient(#000 calc(100% - 40px),rgba(0,0,0,.74) calc(100% - 28px),rgba(0,0,0,.3) calc(100% - 14px),transparent)}
-body::after{content:"";position:fixed;z-index:10;top:0;left:0;right:0;height:calc(68px + env(safe-area-inset-top));background:var(--wash);--m:linear-gradient(#000 calc(100% - 56px),rgba(0,0,0,.74) calc(100% - 39px),rgba(0,0,0,.3) calc(100% - 20px),transparent);-webkit-mask:var(--m);mask:var(--m);opacity:var(--sc,0);pointer-events:none}body.son::after{display:none}
+   Settings title, a sheet's title and a form's buttons. Each fade is a plain gradient in the background's own colours, switched
+   by one class, so nothing is recalculated while scrolling. */
+body::after{content:"";position:fixed;z-index:10;top:0;left:0;right:0;height:calc(68px + env(safe-area-inset-top));background:linear-gradient(var(--top) calc(100% - 56px),rgba(255,228,183,0.74) calc(100% - 39px),rgba(255,229,185,0.3) calc(100% - 20px),rgba(254,230,188,0));opacity:0;transition:opacity .15s;pointer-events:none}body.scd::after{opacity:1}body.son::after{display:none}
 .topbar{position:fixed;z-index:30;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background-color:var(--top);pointer-events:none}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:none;background:none;padding:0;cursor:pointer}
@@ -124,20 +124,22 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 .spage{display:none}body.son .spage{display:block}body.son .app>:not(.spage){display:none!important}
 .spin{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .sph{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:calc(-16px - env(safe-area-inset-top)) -16px 0;padding:calc(16px + env(safe-area-inset-top)) 16px 12px}.sph h2{flex:1;font-size:24px;font-weight:600;letter-spacing:-.02em}
-.sph::before{content:"";position:absolute;z-index:-1;inset:0 0 -32px;background:var(--wash);-webkit-mask:var(--melt);mask:var(--melt);opacity:var(--sc,0);pointer-events:none}
+.sph::before{content:"";position:absolute;z-index:-1;inset:0 0 -32px;background:linear-gradient(var(--top),rgba(254,230,187,1) calc(100% - 40px),rgba(254,230,189,0.74) calc(100% - 28px),rgba(254,231,191,0.3) calc(100% - 14px),rgba(254,231,192,0));opacity:0;transition:opacity .15s;pointer-events:none}body.scd .sph::before{opacity:1}
 .sg{font-size:13px;font-weight:500;color:var(--mute);margin:16px 4px 8px}.sg:first-child{margin-top:4px}
 .card.set{padding:8px 16px}
 .sfoot{text-align:center;margin-top:24px;font-size:13px;color:var(--mute);display:grid;justify-items:center;gap:4px}.reset{min-height:40px;padding:0 12px;color:var(--mute);font-size:13px}
 
-/* sheets and forms */
+/* sheets and forms. The page behind stays still, so a swipe never moves the wrong thing. */
+@media (pointer:coarse){html:has(.open),html:has(.fopen){overflow:hidden}}
+.dim,#form .shd,#fmF{touch-action:none}
 .dim{position:fixed;inset:12px 0 0;background:linear-gradient(rgba(42,33,24,0),rgba(42,33,24,.38) 72px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s;z-index:20}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s;z-index:21;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;max-height:92vh;max-height:92dvh;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s;z-index:21;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
 .open #dim,.fopen #fdim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}.open #sheet,.fopen #form{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
 #fdim{z-index:22}#form{z-index:23;display:flex;flex-direction:column;overflow:hidden;padding:0}
 .shd{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 4px 12px;z-index:3;flex:none}.shd b{font-size:20px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shd .shx{background:var(--soft2)}
 .shd::after{content:"";position:absolute;left:-16px;right:-16px;top:100%;height:24px;background:linear-gradient(var(--bg),rgba(251,246,238,0));opacity:0;transition:opacity .15s;pointer-events:none}.scd>.shd::after{opacity:1}
 #form .shd{padding:20px 20px 12px}
-#fmB{overflow:auto;flex:1;padding:4px 16px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:16px}#fmB>*{flex:none}#fmB .hint{margin:0 4px}
+#fmB{overflow:hidden auto;flex:1;padding:4px 16px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:16px}#fmB>*{flex:none}#fmB .hint{margin:0 4px}
 #fmF::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;background:linear-gradient(rgba(251,246,238,0),var(--bg));pointer-events:none}#fmF{flex:none;position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg)}#fmF button{flex:1}#fmF .b1{flex:1.4}
 .err{flex:0 0 100%;color:var(--red);font-size:13px;font-weight:500;padding:0 4px}.err:empty{display:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
@@ -523,11 +525,16 @@ const live=()=>update();
 let DR=null;
 function startDrag(row,y){const list=row.dataset.drag.replace(/\.\d+$/,""),rows=[...row.parentNode.children].filter(r=>r.dataset&&r.dataset.drag&&r.dataset.drag.replace(/\.\d+$/,"")===list);
   const rects=rows.map(r=>r.getBoundingClientRect()),from=rows.indexOf(row);DR={row,rows,rects,from,to:from,y0:y,list,min:+(row.dataset.min||0),h:rects[from].height,moved:false,t0:performance.now()};row.classList.add("dragging");if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}}
-let LP=null;
-document.addEventListener("pointerdown",e=>{const row=e.target.closest("[data-drag]");if(!row||DR||e.target.closest("input,select,button,textarea"))return;if(LP)clearTimeout(LP.t);const L={x:e.clientX,y:e.clientY,row,m:e.pointerType==="mouse"};if(L.m)e.preventDefault();else L.t=setTimeout(()=>{LP=null;startDrag(row,L.y)},380);LP=L});
+/* a finger that rests before scrolling, or catches a moving list, must not pick a row up */
+const HOLD=600;let LP=null,scrT=0,downT=0;
+document.addEventListener("scroll",()=>{scrT=Date.now();if(downT)downT=scrT},{capture:true,passive:true});
+document.addEventListener("touchstart",()=>{downT=Date.now()},{capture:true,passive:true});
+["touchend","touchcancel","pointerup"].forEach(t=>document.addEventListener(t,()=>{downT=0},{capture:true,passive:true}));
+document.addEventListener("pointerdown",e=>{const row=e.target.closest("[data-drag]");if(!row||DR||e.target.closest("input,select,button,textarea"))return;if(LP)clearTimeout(LP.t);const L={x:e.clientX,y:e.clientY,row,m:e.pointerType==="mouse"};if(L.m)e.preventDefault();else{if(Date.now()-scrT<300)return;L.t=setTimeout(()=>{LP=null;if(Date.now()-scrT>300)startDrag(row,L.y)},HOLD)}LP=L});
 document.addEventListener("pointermove",e=>{if(!LP)return;const dd=Math.hypot(e.clientX-LP.x,e.clientY-LP.y);if(LP.m){if(dd>4){const L=LP;LP=null;startDrag(L.row,L.y)}}else if(dd>8){clearTimeout(LP.t);LP=null}});
 ["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{if(LP){clearTimeout(LP.t);LP=null}}));
-document.addEventListener("touchmove",e=>{if(DR)e.preventDefault()},{passive:false});
+/* only the places with rows to reorder may hold up a scroll, not the whole page */
+["pots","kcAdj","shB"].forEach(id=>document.getElementById(id).addEventListener("touchmove",e=>{if(DR)e.preventDefault()},{passive:false}));
 document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-drag]"))e.preventDefault()});
 document.addEventListener("pointermove",e=>{if(!DR)return;e.preventDefault();const dy=e.clientY-DR.y0;if(Math.abs(dy)>3)DR.moved=true;DR.row.style.transform=`translateY(${dy}px)`;
   const r0=DR.rects[DR.from],c=r0.top+r0.height/2+dy;let to=DR.from;
@@ -684,17 +691,24 @@ function renderChart(){
 
 
 /* slow: what it would take to last forever. Works in short slices, gives way to taps, starts over when the plan changes. */
-let SLT=0;const breathe=()=>new Promise(r=>setTimeout(r,0));
+let SLT=0;
+/* a slice only starts when no finger is down and nothing has just scrolled, so scrolling is never held up */
+const moving=()=>Date.now()-downT<3000||Date.now()-scrT<250;
+const breathe=()=>new Promise(r=>{const t=()=>moving()?setTimeout(t,80):r();setTimeout(t,0)});
+/* answers are kept while the plan stays the same, so opening and closing things doesn't work them out again */
+let ansK="",ans={};
+const UIK=["open","sel","view","per","bper","kc"],planKey=()=>JSON.stringify([S,PRICES,T0],(k,v)=>UIK.includes(k)?undefined:v);
+async function known(id,go,f){const k=planKey();if(k!==ansK){ansK=k;ans={}}if(id in ans)return ans[id];await breathe();if(!go())return;const v=await f();if(go()&&k===ansK)ans[id]=v;return v}
 async function searchA(test,lo,hi,go){for(let k=0;k<32;k++){await breathe();if(!go())return;const m=(lo+hi)/2;if(test(m))hi=m;else lo=m}return hi}
 async function solveYieldA(h,go){if(!main())return null;const q=r=>lastsForever(h==null?{rate:r}:{rate:r,home:h});if(!q(100))return null;await breathe();if(!go())return;if(q(-10))return -10;return searchA(q,-10,100,go)}
 async function solveVentA(vI,h,go){const q=v=>lastsForever(h==null?{vAmt:v,vI}:{vAmt:v,vI,home:h});if(q(0))return 0;let hi=1e6;for(;;){await breathe();if(!go())return;if(q(hi))break;hi*=2;if(hi>1e9)return null}return searchA(q,0,hi,go)}
 const up1k=v=>Math.ceil(v/1000)*1000;
 async function slow(){const me=++SLT,go=()=>me===SLT,vs=vStart();
-  const ry=await solveYieldA(null,go);if(!go())return;showYield(ry);
-  const nv=await solveVentA(vs,null,go);if(!go())return;showVent(nv,vs);
+  const ry=await known("y",go,()=>solveYieldA(null,go));if(!go())return;showYield(ry);
+  const nv=await known("v"+vs,go,()=>solveVentA(vs,null,go));if(!go())return;showVent(nv,vs);
   if(!$("hNa"))return;
   const f=v=>v===null?"Over 100%":pct(Math.max(0,v)),g=v=>v===null?"Not reachable":v===0?"None":B(up1k(v)),put=(id,t)=>{if($(id))$(id).textContent=t};
-  for(const [h,y,v] of [[false,"hNa","hVa"],[true,"hNw","hVw"]]){const a=await solveYieldA(h,go);if(!go())return;put(y,f(a));const b=await solveVentA(vs,h,go);if(!go())return;put(v,g(b))}}
+  for(const [h,y,v] of [[false,"hNa","hVa"],[true,"hNw","hVw"]]){const a=await known("y"+h,go,()=>solveYieldA(h,go));if(!go())return;put(y,f(a));const b=await known("v"+vs+h,go,()=>solveVentA(vs,h,go));if(!go())return;put(v,g(b))}}
 function showYield(ry){const m=main(),box=$("yTgt");YRQ=ry;if(!m)return;
   if($("hNy"))$("hNy").textContent=RL.out?(ry===null?"Can't reach Forever":`Forever at ${pct(Math.max(0,ry))}`):`Forever from ${pct(Math.max(0,ry??0))} up`;
   if(!box)return;const mk=$("yMk"),r=$("rgY"),rz=Math.max(0,ry??0);
@@ -950,7 +964,7 @@ const SHEETS={
   biz:()=>["Business ventures",card("Capital you put in",`Paid from ${esc(opPot().name)}`,"bizIn",listOf("bizIn","Nothing planned."))+`<p class="note">What each venture pays you is set under Ventures.</p>`]
 };
 let cur=null;
-function openSheet(k){cur=k;const [t,b]=SHEETS[k]();$("shT").textContent=t;$("shB").innerHTML=b;$("root").classList.add("open");$("sheet").setAttribute("aria-hidden","false");fitAll();
+function openSheet(k){cur=k;const [t,b]=SHEETS[k]();$("shT").textContent=t;$("shB").innerHTML=b;$("sheet").scrollTop=0;$("root").classList.add("open");$("sheet").setAttribute("aria-hidden","false");fitAll();
   if(k==="backup")wireBackup();if(k==="homeb"||k==="vent")slow()}
 function reopen(){if(!cur||cur==="backup")return;const y=$("sheet").scrollTop;openSheet(cur);$("sheet").scrollTop=y}
 function closeSheet(){if(document.activeElement)document.activeElement.blur();$("root").classList.remove("open");$("sheet").setAttribute("aria-hidden","true");cur=null;update()}
@@ -987,8 +1001,8 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(SY.pending&&!isField
 
 let mainY=0;document.getElementById("gear").onclick=()=>{mainY=scrollY;document.body.classList.add("son");document.getElementById("spage").setAttribute("aria-hidden","false");scrollTo(0,0)};
 document.getElementById("spx").onclick=()=>{document.body.classList.remove("son");document.getElementById("spage").setAttribute("aria-hidden","true");requestAnimationFrame(()=>scrollTo(0,mainY))};
-/* how far things are scrolled, for the soft fades at the top (see --melt) */
-addEventListener("scroll",()=>document.body.style.setProperty("--sc",Math.max(0,Math.min(1,scrollY/24)).toFixed(2)),{passive:true});
+/* scrolled or not, for the soft fades at the top */
+let scd=false;addEventListener("scroll",()=>{const v=scrollY>4;if(v!==scd){scd=v;document.body.classList.toggle("scd",v)}},{passive:true});
 [["sheet","sheet"],["fmB","form"]].forEach(([a,b])=>{const x=document.getElementById(a),y=document.getElementById(b);x.addEventListener("scroll",()=>y.classList.toggle("scd",x.scrollTop>4),{passive:true})});
 document.getElementById("verT").onclick=()=>{const g=DBG.classList.toggle("ghost");try{localStorage.setItem("fr-tapshow",g?"0":"1")}catch(_){}document.getElementById("verT").textContent=(g?"Show":"Hide")+" tap check"};
 if(!DBG.classList.contains("ghost"))document.getElementById("verT").textContent="Hide tap check";
