@@ -112,12 +112,12 @@ svg{width:20px;height:20px;flex:none}svg:not(#chart){pointer-events:none}
 .pct{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:14px;height:48px;padding:0 14px;font-weight:500}.pct input{border:none;background:none;outline:none;width:52px;text-align:right}.pct span{color:var(--mute)}.pct:focus-within{box-shadow:0 0 0 2px var(--fill)}
 
 /* return slider */
-.trk{position:relative;margin-top:20px}
+.trk{position:relative;margin:14px 0 -6px;padding:6px 0;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.trk input{pointer-events:none;display:block}.trk.held input::-webkit-slider-thumb{transform:scale(1.12)}#yTgt{min-height:64px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;position:relative;z-index:2}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ffcf7d,var(--fill) var(--p,33%),var(--soft2) var(--p,33%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 2px 8px rgba(96,62,16,.28)}
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--soft2)}input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--fill)}input[type=range]::-moz-range-thumb{width:26px;height:26px;border:none;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(96,62,16,.28)}
-.mk{position:absolute;top:6px;width:2px;height:20px;background:var(--ink);border-radius:1px;z-index:1;transform:translateX(-1px)}.mk::after{content:"∞";position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600}
+.mk{position:absolute;top:12px;width:2px;height:20px;background:var(--ink);border-radius:1px;z-index:1;transform:translateX(-1px)}.mk::after{content:"∞";position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600}
 .rlab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 
 /* settings */
@@ -503,18 +503,19 @@ const span2=(a,b)=>a==null&&b==null?"":b==null?`From ${al(a)}`:a==null?`Until ${
 const sgn=v=>(v>=0?"+":"−")+M(Math.abs(v));
 
 /* ---------- render ---------- */
-let YRQ=null,slowT;
+let YRQ,slowT;
 function render(){save();update(true)}
-function update(now){
+/* light: the numbers and chart only, for each step of a slider drag. A full update follows when it is let go. */
+function update(now,light){
   try{dbg("redraw")}catch(_){}
-  save();
+  if(!light)save();
   $("today").innerHTML=ico("cal")+(PRE?"Starts "+lbl(SI):"Started "+lbl(SI));
   RL=run();
   const out=RL.out,inf=!out;
   $("hBig").textContent=inf?"Forever":dur(out.i-SI);$("hBig").classList.toggle("good",inf);
   $("hSub").textContent=inf?"Never runs out with today's settings":`Runs out ${MON[out.m]} ${out.y}`;
-  trackPeak();renderKC();renderPots();renderChart();renderLever();renderPlan();
-  SLT++;clearTimeout(slowT);slowT=setTimeout(slow,now===true?0:150);
+  if(!light)trackPeak();renderKC();renderPots();renderChart();renderLever();if(!light)renderPlan();
+  SLT++;clearTimeout(slowT);if(!light)slowT=setTimeout(slow,now===true?0:150);
 }
 const live=()=>update();
 
@@ -549,16 +550,34 @@ function renderKC(){const m=main(),vt=vTot(),vs=vStart();
 function renderLever(){const box=$("kcAdj");if(busy(box))return;const k=S.kc,m=main();
   if(k==="vent"){box.innerHTML=ventCard();return}
   if(k!=="rets"||!m){box.innerHTML="";return}
-  if($("rgY")&&$("rgY").dataset.id===m.id&&document.activeElement===$("rgY"))return;
-  const mk=Math.max(100,Math.ceil(m.ret/25)*25);
-  box.innerHTML=`<section class="card"><div class="ch"><h3>${esc(m.name)} return<small>${m.btc?"Swings a lot from year to year":"Average a year"}</small></h3><label class="pct"><input type="text" inputmode="decimal" id="rgT" value="${Math.round(m.ret*10)/10}" aria-label="${esc(m.name)} return, % a year"><span>%</span></label></div>
-    <div class="trk"><input type="range" id="rgY" data-id="${m.id}" min="0" max="${mk}" step="0.5" value="${m.ret}" aria-label="${esc(m.name)} return"><div class="mk" id="yMk"></div></div>
-    <div class="rlab">${[0,.25,.5,.75,1].map(f=>`<span>${Math.round(mk*f)}%</span>`).join("")}</div>
+  const mk=Math.max(100,Math.ceil(m.ret/25)*25),was=$("rgY");
+  /* the slider is never rebuilt while it's on screen: replacing it under a finger ends the drag */
+  if(!was||was.dataset.id!==m.id){
+    box.innerHTML=`<section class="card"><div class="ch"><h3>${esc(m.name)} return<small>${m.btc?"Swings a lot from year to year":"Average a year"}</small></h3><label class="pct"><input type="text" inputmode="decimal" id="rgT" aria-label="${esc(m.name)} return, % a year"><span>%</span></label></div>
+    <div class="trk" id="rgW"><input type="range" id="rgY" data-id="${m.id}" min="0" step="0.5" aria-label="${esc(m.name)} return"><div class="mk" id="yMk" style="display:none"></div></div>
+    <div class="rlab" id="rgL"></div>
     <p class="note" id="yNote"></p><div class="box" id="yTgt"><div>Working out the target…</div></div></section>`;
-  const r=$("rgY"),t=$("rgT"),put=v=>{m.ret=v;m.auto=false;fillRange(r);yNote();live()};fillRange(r);
-  r.oninput=()=>{t.value=+r.value;put(+r.value)};t.oninput=()=>{const v=numv(t.value);r.value=v;put(v)};
-  yNote()}
+    const r=$("rgY"),t=$("rgT"),pot=()=>main(),set=(v,light)=>{const m=pot();m.ret=v;m.auto=false;light?update(false,true):update()};
+    r.oninput=()=>set(+r.value);t.oninput=()=>{const v=numv(t.value);r.value=v;fillRange(r);set(v)};dragRange($("rgW"),r,()=>pot().ret,set,v=>{r.value=v;fillRange(r);t.value=v})}
+  const r=$("rgY"),t=$("rgT");
+  if(+r.max!==mk||!$("rgL").firstChild){r.max=mk;$("rgL").innerHTML=[0,.25,.5,.75,1].map(f=>`<span>${Math.round(mk*f)}%</span>`).join("")}
+  r.value=m.ret;fillRange(r);if(document.activeElement!==t)t.value=Math.round(m.ret*10)/10;
+  yNote();if(YRQ!==undefined)showYield(YRQ)}
+/* Slider touch: the thumb follows the finger from wherever it lands on the bar, and the numbers
+   and chart catch up as fast as the phone can draw them. A sideways move
+   drags, an up or down move scrolls the page and leaves the value alone, a tap jumps there. */
+function dragRange(w,r,val,set,show){let D=null,tm=0;
+  const at=x=>{const b=r.getBoundingClientRect(),mx=+r.max;return Math.max(0,Math.min(mx,Math.round((x-b.left-13)/(b.width-26)*mx*2)/2))},
+    px=v=>{const b=r.getBoundingClientRect();return b.left+13+v/+r.max*(b.width-26)},
+    draw=()=>{tm=0;if(!D||D.v===D.shown)return;const t=performance.now();D.shown=D.v;set(D.v,true);tm=setTimeout(draw,Math.min(120,performance.now()-t+16))};
+  w.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button>0)return;const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a!==r)a.blur();
+    const v0=+val(),off=e.clientX-px(v0);D={id:e.pointerId,x:e.clientX,v0,v:v0,shown:v0,off:Math.abs(off)<=22?off:0,on:false};try{w.setPointerCapture(e.pointerId)}catch(_){}});
+  w.addEventListener("pointermove",e=>{if(!D||e.pointerId!==D.id)return;if(!D.on&&Math.abs(e.clientX-D.x)<4)return;D.on=true;w.classList.add("held");D.v=at(e.clientX-D.off);show(D.v);if(!tm)tm=setTimeout(draw,0)});
+  const end=(e,ok)=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;clearTimeout(tm);tm=0;w.classList.remove("held");
+    if(ok&&!d.on&&!d.off)d.v=at(e.clientX);if(d.v!==d.v0||d.shown!==d.v0)set(d.v)};
+  w.addEventListener("pointerup",e=>end(e,true));w.addEventListener("pointercancel",e=>end(e,false))}
 function yNote(){const n=$("yNote"),m=main();if(!n||!m)return;
+  const k=[m.id,m.btc,m.auto].join();if(n.dataset.k===k)return;n.dataset.k=k;
   if(m.btc&&m.auto)n.textContent=`BTC's 10-year average (${LASTY-9} to ${LASTY}), updated each January. Finished years use BTC's real return.`;
   else if(m.btc){n.innerHTML=`Your own estimate. <button class="lnk" id="yAuto">Use the 10-year average (${pct(AVG10)})</button>`;$("yAuto").onclick=()=>{m.auto=true;m.ret=AVG10;document.activeElement&&document.activeElement.blur();update()}}
   else n.textContent="Finished years use this rate too."}
@@ -978,7 +997,7 @@ if(!DBG.classList.contains("ghost"))document.getElementById("verT").textContent=
 <script>
 /* a new version takes over by itself: looked for each time the app comes back to the front, and loaded once nothing is being edited */
 if("serviceWorker" in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let due=false;
-  const go=()=>{const c=document.getElementById("root").classList,a=document.activeElement;if(!due||c.contains("open")||c.contains("fopen")||document.body.classList.contains("son")||a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;due=false;location.reload()};
+  const go=()=>{const c=document.getElementById("root").classList,a=document.activeElement;if(!due||document.querySelector(".held")||c.contains("open")||c.contains("fopen")||document.body.classList.contains("son")||a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;due=false;location.reload()};
   sw.addEventListener("controllerchange",()=>{if(had){due=true;setTimeout(go,800)}});setInterval(go,5000);
   sw.register("sw.js",{updateViaCache:"none"}).then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 </script>
