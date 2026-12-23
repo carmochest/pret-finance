@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="fav.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Pret Finance</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pret Finance"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#fdf1dc"><link rel="manifest" href="manifest.json"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.coinbase.com; base-uri 'none'; form-action 'self'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pret Finance"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffe3b3"><link rel="manifest" href="manifest.json"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.coinbase.com; base-uri 'none'; form-action 'self'">
 <style>
 @font-face{font-family:"Geist";src:url(geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
 /* Pret Finance. One type scale (34, 24, 20, 16, 13), three weights (400, 500, 600), 4px spacing steps,
@@ -15,10 +15,17 @@
 :root{--font:"Geist",-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color-scheme:light;
 --bg:#fbf6ee;--card:#fff;--soft:#faf4ea;--soft2:#f1e6d4;--ink:#2a2118;--mute:#7a6c5b;--dim:#b9aa97;
 --fill:#f7a823;--on:#2b1a03;--accent:#a85400;--accent-s:#fdefd6;--green:#0f8558;--green-s:#e6f7ef;--red:#d43a3f;--red-s:#fdecec;
---sh:0 1px 2px rgba(96,62,16,.04),0 6px 20px rgba(96,62,16,.06);--ease:cubic-bezier(.2,.8,.2,1)}
+--top:#ffe3b3;--wash:linear-gradient(180deg,var(--top) 0,#fbf6ee 440px);--sh:0 1px 2px rgba(96,62,16,.04),0 6px 20px rgba(96,62,16,.06);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(120% 480px at 15% 0,#ffe0a8 0%,rgba(255,224,168,0) 60%),radial-gradient(90% 400px at 100% 40px,#ffd8b8 0%,rgba(255,216,184,0) 55%),var(--bg);background-repeat:no-repeat;font:400 16px/1.4 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.4 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
+/* The wash stays put while the page scrolls, and is one flat colour where it meets the iPhone status bar.
+   .topbar gives iOS that colour: iOS 26+ blurs the top of a Home Screen app unless a fixed, full-width, opaque
+   bar over 10px tall sits at the top centre. Keep it in the HTML, and keep other fixed things off the top centre. */
+body::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:-300px;bottom:0;background:radial-gradient(75% 170px at 100% 520px,rgba(255,200,160,.38),rgba(255,200,160,0)),linear-gradient(180deg,var(--top) 300px,#fbf6ee 740px)}
+.topbar{position:fixed;z-index:10;top:0;left:0;right:0;height:calc(12px + env(safe-area-inset-top));background-color:var(--top);pointer-events:none;transition:background-color .22s}
+/* with a sheet up, the bar takes the dimmed colour, so the status bar dims with the page */
+body:has(.open) .topbar,body:has(.fopen) .topbar{z-index:24;background-color:#ae9978}body:has(.open.fopen) .topbar{background-color:#7c6b53}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:none;background:none;padding:0;cursor:pointer}
 button,input,select,label,summary,[role=button]{touch-action:manipulation}
@@ -114,16 +121,16 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 /* settings */
 .spage{display:none}body.son .spage{display:block}body.son .app>:not(.spage){display:none!important}
 .spin{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-.sph{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:calc(-16px - env(safe-area-inset-top)) -16px 0;padding:calc(16px + env(safe-area-inset-top)) 16px 12px;transition:background .2s}.sph h2{flex:1;font-size:24px;font-weight:600;letter-spacing:-.02em}
-.sph.stuck{background:rgba(251,246,238,.82);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+.sph{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:calc(-16px - env(safe-area-inset-top)) -16px 0;padding:calc(16px + env(safe-area-inset-top)) 16px 12px}.sph h2{flex:1;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.sph.stuck{background:var(--wash)}
 .sg{font-size:13px;font-weight:500;color:var(--mute);margin:16px 4px 8px}.sg:first-child{margin-top:4px}
 .card.set{padding:8px 16px}
 .sfoot{text-align:center;margin-top:24px;font-size:13px;color:var(--mute);display:grid;justify-items:center;gap:4px}.reset{min-height:40px;padding:0 12px;color:var(--mute);font-size:13px}
 
 /* sheets and forms */
-.dim{position:fixed;inset:0;background:rgba(42,33,24,.38);opacity:0;pointer-events:none;transition:opacity .22s;z-index:20}
+.dim{position:fixed;inset:0;background:rgba(42,33,24,.38);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s;z-index:20}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s;z-index:21;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
-.open #dim,.fopen #fdim{opacity:1;pointer-events:auto}.open #sheet,.fopen #form{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
+.open #dim,.fopen #fdim{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s}.open #sheet,.fopen #form{transform:none;visibility:visible;transition:transform .3s var(--ease),visibility 0s}
 #fdim{z-index:22}#form{z-index:23;display:flex;flex-direction:column;overflow:hidden;padding:0}
 .shd{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 4px 12px;z-index:3;flex:none}.shd b{font-size:20px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shd .shx{background:var(--soft2)}
 #form .shd{padding:20px 20px 12px}
@@ -167,6 +174,7 @@ button:focus-visible,[role=button]:focus-visible,.sw:focus-visible,summary:focus
 </style>
 </head>
 <body>
+<div class="topbar" aria-hidden="true"></div>
 <div class="lock" id="lock"></div>
 <div id="root">
 <div class="app">
